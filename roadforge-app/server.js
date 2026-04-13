@@ -1,14 +1,24 @@
-// ============================================================
-// RoadForge — Gemini Roadmap Generation API
-// Vercel Serverless Function
-// ============================================================
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-export default async function handler(req, res) {
-  // Only allow POST
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+dotenv.config();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+// Render assigns the PORT environment variable
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+// API Route for roadmap generation
+app.post('/api/generate', async (req, res) => {
+  // Logic copied from api/generate.js
   const { goal, totalWeeks, hoursPerWeek } = req.body;
 
   // Validate input
@@ -90,18 +100,14 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
     }
 
     const data = await response.json();
-
-    // Extract the text from Groq's response
     const text = data.choices?.[0]?.message?.content;
 
     if (!text) {
       return res.status(502).json({ error: 'AI returned an empty response. Please try again.' });
     }
 
-    // Parse the JSON from the response
     let roadmap;
     try {
-      // Clean potential markdown code fences
       const cleanText = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
       roadmap = JSON.parse(cleanText);
     } catch (parseError) {
@@ -109,7 +115,6 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
       return res.status(502).json({ error: 'AI returned invalid data. Please try again.' });
     }
 
-    // Validate structure
     if (!roadmap.title || !Array.isArray(roadmap.phases) || roadmap.phases.length === 0) {
       return res.status(502).json({ error: 'AI returned incomplete data. Please try again.' });
     }
@@ -119,4 +124,16 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
     console.error('Generation error:', error);
     return res.status(500).json({ error: 'Internal server error. Please try again.' });
   }
-}
+});
+
+// Serve frontend static files
+app.use(express.static(path.join(__dirname, 'dist')));
+
+// Catch-all to serve index.html for React Router
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`Express server listening on port ${PORT}`);
+});
