@@ -129,8 +129,9 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
 // Serve frontend static files
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// Catch-all to serve index.html for React Router
-app.get('*', (req, res) => {
+// Express 5 requires named wildcards in route patterns.
+// This catches all non-API routes for client-side routing.
+app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
