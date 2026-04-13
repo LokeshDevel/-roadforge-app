@@ -1,0 +1,67 @@
+/* ============================================================
+   RoadForge — Public View Styles
+   ============================================================ */
+
+.public-page {
+  min-height: 100vh;
+  background: var(--bg-base);
+}
+
+.public-nav {
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border);
+  background: rgba(13, 15, 20, 0.9);
+  backdrop-filter: blur(12px);
+}
+
+.public-nav-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.public-badge {
+  font-size: 0.8rem;
+  font-family: var(--font-display);
+  color: var(--accent);
+  padding: 4px 12px;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-full);
+  background: rgba(79, 255, 176, 0.05);
+}
+
+.public-content {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-2xl);
+}
+
+.public-header {
+  margin-bottom: var(--space-xl);
+}
+
+.public-error {
+  text-align: center;
+  padding: var(--space-3xl);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.public-error h2 {
+  margin-bottom: var(--space-sm);
+}
+
+.public-error p {
+  margin-bottom: var(--space-xl);
+}
+
+@media (max-width: 640px) {
+  .public-nav-right {
+    gap: var(--space-sm);
+  }
+
+  .public-badge {
+    font-size: 0.667rem;
+    padding: 3px 8px;
+  }
+}

@@ -1,0 +1,177 @@
+/* ============================================================
+   RoadForge — New Roadmap Styles
+   ============================================================ */
+
+.new-roadmap-page {
+  min-height: 100vh;
+  background: var(--bg-base);
+}
+
+.new-roadmap-content {
+  padding-top: var(--space-3xl);
+  padding-bottom: var(--space-3xl);
+  display: flex;
+  justify-content: center;
+}
+
+.new-roadmap-form-wrapper {
+  width: 100%;
+  max-width: 520px;
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: var(--space-xl);
+}
+
+.form-header h1 {
+  font-size: 1.6rem;
+  margin-bottom: var(--space-sm);
+}
+
+.new-roadmap-desc {
+  color: var(--text-secondary);
+}
+
+/* ── Form ── */
+.goal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  position: relative;
+}
+
+.form-label {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.char-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 0.733rem;
+  color: var(--text-tertiary);
+}
+
+.btn-generate {
+  width: 100%;
+  padding: 16px;
+  font-size: 1rem;
+  margin-top: var(--space-sm);
+}
+
+/* ── Error ── */
+.form-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: rgba(255, 79, 107, 0.08);
+  border: 1px solid rgba(255, 79, 107, 0.25);
+  border-radius: var(--radius-md);
+  color: var(--danger);
+  font-size: 0.867rem;
+}
+
+/* ── Loading / Forging State ── */
+.loading-fullscreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+.loading-forge {
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  animation: fadeIn 0.4s ease;
+}
+
+.forge-icon {
+  margin-bottom: var(--space-lg);
+}
+
+.forge-sparkle {
+  color: var(--accent);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.forge-title {
+  font-size: 1.6rem;
+  margin-bottom: var(--space-sm);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.forge-subtitle {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xl);
+}
+
+.forge-progress {
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: var(--space-xl);
+}
+
+.forge-bar {
+  height: 100%;
+  width: 40%;
+  background: var(--accent);
+  border-radius: var(--radius-full);
+  animation: forgeSlide 1.8s ease-in-out infinite;
+}
+
+@keyframes forgeSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+/* ── Shimmer Skeleton ── */
+.forge-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--space-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.skel-row {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    rgba(79, 255, 176, 0.05) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+.skel-row-1 { width: 35%; }
+.skel-row-2 { width: 55%; animation-delay: 0.2s; }
+.skel-row-3 { width: 45%; animation-delay: 0.4s; }
+.skel-row-4 { width: 30%; animation-delay: 0.6s; }
+
+@media (max-width: 640px) {
+  .new-roadmap-form-wrapper {
+    padding: 0 var(--space-sm);
+  }
+}

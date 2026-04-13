@@ -1,0 +1,38 @@
+[2026-04-13] Phase 1 Complete — Foundation
+- Task 1.1: Scaffolded Vite + React project with all dependencies.
+- Task 1.2: Created global.css design system with full token set.
+- Task 1.3: Built premium Landing Page with animated hero, Gantt preview, feature cards.
+- Task 1.4: Created Firebase config (src/lib/firebase.js) with env vars.
+- Task 1.5: Built Auth system — auth.js helpers + AuthContext provider.
+- Task 1.6: Built Login Page with Google sign-in and redirect logic.
+- Task 1.7: Created firestore.js with createUserDocument() for first login.
+- Task 1.8: Scaffolded all page stubs (Dashboard, NewRoadmap, GanttView, PublicView) + full routing with ProtectedRoute.
+
+[2026-04-13] Phase 2 Complete — Core Generation
+- Task 2.1: Built Goal Input Form with 3 fields (goal, timeline, hours/week), validation, char counter.
+- Task 2.2: Created /api/generate.js Vercel serverless function with Gemini 2.0 Flash integration.
+- Task 2.3: Built src/lib/api.js with generateRoadmap() client function and error handling.
+- Task 2.4: Built loading state UI — "Forging your roadmap..." with pulse animation + shimmer skeleton.
+- Task 2.5: Wired form submit → API → Firestore save → redirect to Gantt view.
+
+[2026-04-13] Phase 3 Complete — Gantt View & Side Panel
+- Task 3.1: Built full GanttView page with Firestore fetching, title + metadata header.
+- Task 3.2: Built Gantt bars — pure CSS, proportional widths based on week range, phase colors from Gemini.
+- Task 3.3: Built Gantt grid with X-axis week numbers (W1–WN), phase label rows.
+- Task 3.4: Built PhasePanel (Side Panel) — slides in from right, topics list, mini-project card, resource links with type badges.
+- Task 3.5: Share button copies public URL to clipboard with toast notification.
+
+[2026-04-13] Phase 4 Complete — Dashboard & Regenerate
+- Task 4.1: Built full Dashboard with roadmap card grid, loading state, and empty state.
+- Task 4.2: Built RoadmapCard with title, goal, weeks, date, phase color dots, delete button, and View link.
+- Task 4.3: Built Regenerate flow — button in Gantt nav, confirmation modal, re-generation with loading overlay.
+
+[2026-04-13] Phase 5 In Progress — Share + Polish
+- Task 5.1: Built PublicView (/r/:id) — read-only Gantt view with side panel, no auth required, CTA to create own.
+- Task 5.2: Built error states — inline errors with retry for forms, 404 state for missing roadmaps, API error messages.
+
+Next: Task 5.3 (Responsive polish) and Task 5.4 (Final design pass).
+
+[2026-04-13] Phase 5 Completed � Share + Polish
+- Task 5.3: Addressed responsive polish, added GanttView.css to PublicView context and increased minimum widths for better scrolling on mobile screens.
+- Task 5.4: Conducted final design pass and verified global.css design tokens and animated components.
