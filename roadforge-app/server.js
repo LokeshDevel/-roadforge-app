@@ -52,10 +52,32 @@ app.post('/api/generate', async (req, res) => {
 - Each phase should have 2–5 learning topics
 - Each phase should have 1 mini hands-on project
 - Each phase should have 2–4 curated resources (mix of video, docs, article types)
-- Resources should be real, well-known learning resources (official docs, popular YouTube channels, renowned courses)
 - Assign a distinct, visually appealing hex color to each phase
 - Ensure phases flow logically (fundamentals → intermediate → advanced → capstone)
 - Week ranges must be contiguous and cover the full ${totalWeeks} weeks
+
+## CRITICAL RESOURCE URL RULES — READ CAREFULLY
+You MUST follow these rules for every resource URL. Violations will be rejected.
+
+1. **NEVER invent or guess a URL.** Only provide URLs you are 100% certain exist.
+2. **NEVER use specific YouTube video links** (no youtube.com/watch?v=... links). YouTube videos are frequently removed, making specific links unreliable.
+3. **For video resources**, use one of these SAFE, STABLE formats:
+   - YouTube channel pages: https://www.youtube.com/@ChannelName (e.g. https://www.youtube.com/@TraversyMedia)
+   - YouTube search links: https://www.youtube.com/results?search_query=TOPIC+tutorial (e.g. https://www.youtube.com/results?search_query=react+hooks+tutorial)
+   - Course landing pages: https://www.freecodecamp.org/, https://www.coursera.org/learn/COURSE-SLUG, https://www.udemy.com/course/COURSE-SLUG/
+4. **For docs resources**, use official documentation homepages or section pages:
+   - https://docs.python.org/3/tutorial/
+   - https://react.dev/learn
+   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide
+5. **For article resources**, use well-known sites:
+   - https://www.freecodecamp.org/news/
+   - https://www.geeksforgeeks.org/
+   - https://medium.com/tag/TOPIC
+   - https://dev.to/t/TOPIC
+   - https://www.w3schools.com/
+6. **Every URL must be a real, navigable page.** When in doubt, use a search URL:
+   - Google: https://www.google.com/search?q=TOPIC+tutorial
+   - YouTube: https://www.youtube.com/results?search_query=TOPIC+tutorial
 
 ## Output Format
 Return ONLY valid JSON with NO markdown formatting, code fences, or explanation. The JSON schema:
@@ -75,7 +97,7 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
       "resources": [
         {
           "title": "string — resource name",
-          "url": "string — valid URL",
+          "url": "string — valid, stable URL following the rules above",
           "type": "video|docs|article"
         }
       ]
@@ -95,7 +117,7 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
         body: JSON.stringify({
           model: 'llama-3.3-70b-versatile',
           messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
+          temperature: 0.5,
           response_format: { type: 'json_object' }
         }),
       }
@@ -125,6 +147,63 @@ Return ONLY valid JSON with NO markdown formatting, code fences, or explanation.
 
     if (!roadmap.title || !Array.isArray(roadmap.phases) || roadmap.phases.length === 0) {
       return res.status(502).json({ error: 'AI returned incomplete data. Please try again.' });
+    }
+
+    // ── Post-process: validate and sanitise resource URLs ──
+    for (const phase of roadmap.phases) {
+      if (!Array.isArray(phase.resources)) continue;
+
+      const validatedResources = await Promise.all(
+        phase.resources.map(async (resource) => {
+          const url = resource.url;
+
+          // Replace any specific YouTube video links with a search URL
+          if (url && /youtube\.com\/watch\?v=/i.test(url)) {
+            const searchTerm = encodeURIComponent(resource.title);
+            resource.url = `https://www.youtube.com/results?search_query=${searchTerm}`;
+            return resource;
+          }
+
+          // Validate the URL actually resolves (HEAD request with timeout)
+          try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 4000);
+            const check = await fetch(url, {
+              method: 'HEAD',
+              signal: controller.signal,
+              redirect: 'follow',
+              headers: { 'User-Agent': 'Mozilla/5.0 RoadForge-LinkChecker' },
+            });
+            clearTimeout(timeout);
+
+            if (check.ok || check.status === 405 || check.status === 403) {
+              // 405 = HEAD not allowed (but page exists), 403 = auth-gated (page exists)
+              return resource;
+            }
+
+            // URL returned a bad status — replace with search fallback
+            console.warn(`Dead link (${check.status}): ${url}`);
+            const searchTerm = encodeURIComponent(resource.title);
+            if (resource.type === 'video') {
+              resource.url = `https://www.youtube.com/results?search_query=${searchTerm}`;
+            } else {
+              resource.url = `https://www.google.com/search?q=${searchTerm}`;
+            }
+          } catch {
+            // Network error or timeout — replace with search fallback
+            console.warn(`Unreachable URL: ${url}`);
+            const searchTerm = encodeURIComponent(resource.title);
+            if (resource.type === 'video') {
+              resource.url = `https://www.youtube.com/results?search_query=${searchTerm}`;
+            } else {
+              resource.url = `https://www.google.com/search?q=${searchTerm}`;
+            }
+          }
+          return resource;
+        })
+      );
+
+      phase.resources = validatedResources;
     }
 
     return res.status(200).json(roadmap);
