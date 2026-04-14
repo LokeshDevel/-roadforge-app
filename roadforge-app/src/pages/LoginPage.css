@@ -90,3 +90,32 @@
   font-size: 0.8rem;
   color: var(--text-tertiary);
 }
+
+/* Error message */
+.login-error {
+  color: #ef4444;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* Disabled / loading state */
+.btn-google:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-google:disabled:hover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+
+.btn-google-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}

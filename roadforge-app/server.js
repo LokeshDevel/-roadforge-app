@@ -16,6 +16,14 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Allow the Google Sign-In popup to communicate back to this window.
+// Without this header, browsers enforce strict Cross-Origin-Opener-Policy
+// which silently closes the OAuth popup.
+app.use((req, res, next) => {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
+
 // API Route for roadmap generation
 app.post('/api/generate', async (req, res) => {
   // Logic copied from api/generate.js

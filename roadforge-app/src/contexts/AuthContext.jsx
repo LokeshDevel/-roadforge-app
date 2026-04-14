@@ -6,6 +6,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { createUserDocument } from '../lib/firestore';
+import { handleRedirectResult } from '../lib/auth';
 
 const AuthContext = createContext(null);
 
@@ -16,13 +17,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        // Set user immediately so the UI doesn't flash
+        setUser(firebaseUser);
+
         try {
           // Ensure Firestore user doc exists on every sign-in
           await createUserDocument(firebaseUser);
-          setUser(firebaseUser);
         } catch (error) {
+          // Don't force-logout on Firestore failure — the user is
+          // still legitimately authenticated via Firebase Auth
           console.error("Failed to create user document:", error);
-          setUser(null); // Force logged out state if db fails
         }
       } else {
         setUser(null);
@@ -31,6 +35,11 @@ export function AuthProvider({ children }) {
     });
 
     return () => unsubscribe();
+  }, []);
+
+  // Handle redirect sign-in results (fallback when popup was blocked)
+  useEffect(() => {
+    handleRedirectResult();
   }, []);
 
   const value = { user, loading };
